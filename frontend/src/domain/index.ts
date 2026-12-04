@@ -14,6 +14,9 @@ import * as checklist from './checklist'
 import * as sync from './sync'
 import * as duplicate from './duplicate'
 import * as blind from './blind'
+import * as blind_handoff from './blind-handoff'
+import * as blind_receipt from './blind-receipt'
+import * as batch_receipt from './batch-receipt'
 import * as borehole from './borehole'
 import * as water_sample from './water_sample'
 import * as gas from './gas'
@@ -36,6 +39,9 @@ const DOMAINS = {
   sync,
   duplicate,
   blind,
+  blind_handoff,
+  blind_receipt,
+  batch_receipt,
   borehole,
   water_sample,
   gas,

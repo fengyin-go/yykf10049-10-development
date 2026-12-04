@@ -2,6 +2,7 @@ import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
+import { MASKED_STANDARD } from '@/domain/blind-control'
 
 // 会写进数据的「往回走」动作：命中就把这条记录标成异常态，看板上能一眼看出来。
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
@@ -98,7 +99,12 @@ export function exportEntries(
   const header = ['id', ...meta.fields, 'status']
   const lines = [header.map(csvCell).join(',')]
   for (const row of filterRows(listRows(key), filters)) {
-    lines.push([row.id, ...meta.fields.map((field) => row[field] ?? ''), row.status].map(csvCell).join(','))
+    // \u901A\u7528\u5DE5\u4F5C\u7C3F\u4E0D\u643A\u5E26\u89D2\u8272\u4E0A\u4E0B\u6587\uFF0C\u76F2\u6837\u6807\u51C6\u503C\u5C5E\u4E8E\u53D7\u63A7\u5B57\u6BB5\uFF0C\u7EDF\u4E00\u4E0D\u901A\u8FC7\u666E\u901A\u5BFC\u51FA\u4E0B\u53D1\uFF1B
+    // \u9700\u8981\u6309\u6279\u51C6\u8303\u56F4\u8BFB\u53D6\u8BF7\u8D70 /blind-control \u53D7\u63A7\u5165\u53E3\u3002
+    const safeFields = meta.fields.map((field) =>
+      key === 'blind' && field === '\u6807\u51C6\u503C' ? MASKED_STANDARD : (row[field] ?? ''),
+    )
+    lines.push([row.id, ...safeFields, row.status].map(csvCell).join(','))
   }
   return { filename: `${meta.key}.csv`, content: `\uFEFF${lines.join('\n')}` }
 }
